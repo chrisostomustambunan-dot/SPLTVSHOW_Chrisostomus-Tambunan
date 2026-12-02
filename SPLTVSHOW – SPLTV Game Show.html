@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPLTVSHOW – SPLTV Game Show</title>
+<style>
+:root{--bg:#0b0b2b;--p:#7c3aed;--c:#22d3ee;--y:#fbbf24;--g:#22c55e;--r:#ef4444;--t:#f8fafc;--card:rgba(255,255,255,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:radial-gradient(circle at 20% 10%,#3b1a8a,var(--bg) 60%);color:var(--t);font-family:'Trebuchet MS',system-ui,sans-serif;overflow-x:hidden}
+#bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#bg span{position:absolute;bottom:-60px;color:var(--c);opacity:.25;font-weight:bold;animation:fl linear infinite;text-shadow:0 0 12px var(--c)}
+@keyframes fl{to{transform:translateY(-115vh) rotate(360deg)}}
+.s{display:none;position:relative;z-index:1;max-width:820px;margin:0 auto;padding:20px 16px 40px;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.s.on{display:flex;animation:in .4s}@keyframes in{from{opacity:0;transform:translateY(16px)}}
+h1{font-size:clamp(2.6rem,11vw,5rem);margin:0;background:linear-gradient(90deg,var(--c),var(--y),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #7c3aed);letter-spacing:2px}
+h2{margin:0;color:var(--y)}.sub{color:var(--c);font-size:1.1rem}.tag{font-style:italic;color:#e9d5ff}
+.btn{font:bold 1.1rem inherit;font-family:inherit;color:#fff;border:0;border-radius:16px;padding:14px 26px;cursor:pointer;background:linear-gradient(#a855f7,var(--p));box-shadow:0 8px 0 #4c1d95,0 0 24px rgba(168,85,247,.6);transition:.15s;animation:bob 2.4s ease-in-out infinite}
+.btn:hover{transform:translateY(-4px) scale(1.05)}.btn:active{transform:translateY(6px);box-shadow:0 2px 0 #4c1d95}
+.btn.g{background:linear-gradient(#34d399,#059669);box-shadow:0 8px 0 #065f46}.btn.s2{background:#334155;box-shadow:0 6px 0 #1e293b;animation:none;font-size:.95rem;padding:10px 18px}
+@keyframes bob{50%{margin-top:-6px}}
+input{width:100%;max-width:340px;padding:14px;border-radius:12px;border:2px solid var(--p);background:#111133;color:#fff;font-size:1rem}
+.err{color:var(--r);min-height:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;width:100%}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:18px;backdrop-filter:blur(6px);transition:.25s;cursor:pointer;font-size:1.05rem;box-shadow:0 10px 20px rgba(0,0,0,.35)}
+.card:hover{transform:perspective(600px) rotateX(6deg) translateY(-8px) scale(1.04);box-shadow:0 0 28px var(--c)}
+.card.lock{opacity:.4;cursor:not-allowed}.card b{display:block;font-size:2rem}
+.box{background:var(--card);border-radius:18px;padding:18px;width:100%;text-align:left;line-height:1.7}
+.eq{font-family:monospace;font-size:1.2rem;color:var(--y);background:#000a;padding:10px;border-radius:10px;margin:6px 0}
+.st{opacity:0;animation:in .5s forwards}
+.hud{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;width:100%;background:#000a;border:2px solid var(--p);border-radius:14px;padding:10px 14px;font-weight:bold}
+#tm.low{color:var(--r);animation:bob .5s infinite}#sc.pop{animation:pop .4s}@keyframes pop{50%{transform:scale(1.5);color:var(--g)}}
+.bar{width:100%;height:10px;background:#0006;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--g),var(--y),var(--r));transition:width 1s linear}
+.q{font-size:1.25rem;background:var(--card);padding:18px;border-radius:16px;width:100%;line-height:1.5}
+.opts{display:grid;gap:10px;width:100%}@media(min-width:600px){.opts{grid-template-columns:1fr 1fr}}
+.o{font:inherit;font-size:1.1rem;color:#fff;text-align:left;padding:16px;border-radius:14px;border:2px solid var(--c);background:#111133;cursor:pointer;transition:.15s}
+.o:hover{transform:scale(1.03);box-shadow:0 0 16px var(--c)}.o.ok{background:var(--g);border-color:#bbf7d0;animation:pop .5s}.o.no{background:var(--r);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#fb{width:100%;padding:14px;border-radius:14px;text-align:left;display:none}
+.fbok{background:#14532d}.fbno{background:#7f1d1d}
+.ach{display:flex;gap:12px;align-items:center;text-align:left}.ach b{font-size:2rem}.ach.off{filter:grayscale(1);opacity:.45}
+h,.h{color:var(--c);font-weight:bold;margin-top:8px}.tip{background:#fbbf2422;border-left:4px solid var(--y);padding:8px 10px;border-radius:8px;margin:8px 0}table{width:100%;border-collapse:collapse}td{padding:6px;border-bottom:1px solid #fff3}
+</style></head><body>
+<div id="bg"></div>
+<button class="btn s2" id="mb" onclick="tgl()" title="Musik" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:9;padding:8px 12px">🎵</button>
+
+<div class="s on" id="s-open">
+<h1>SPLTVSHOW</h1>
+<div class="sub">“Sistem Persamaan Linear Tiga Variabel Game Show”</div>
+<div><b>Chrisostomus Tambunan</b><br>Universitas Maritim Raja Ali Haji</div>
+<div class="tag">“Belajar SPLTV, Mainkan Strateginya, Raih Skornya!”</div>
+<button class="btn" onclick="go('s-id')">🚀 MULAI SPLTVSHOW</button></div>
+
+<div class="s" id="s-id"><h2>👤 Identitas Pemain</h2>
+<input id="n" placeholder="Nama"><input id="k" placeholder="Kelas (mis. X IPA 1)"><input id="a" placeholder="Asal Sekolah">
+<div class="err" id="e"></div><button class="btn" onclick="idn()">LANJUT →</button></div>
+
+<div class="s" id="s-menu"><h2 id="hi"></h2><div class="grid">
+<div class="card" onclick="go('s-how')"><b>▶</b>MULAI</div>
+<div class="card" onclick="learn(0)"><b>📚</b>MATERI</div>
+<div class="card" onclick="sail()"><b>🎯</b>MISSION</div>
+<div class="card" onclick="lv()"><b>⚔️</b>BATTLE</div>
+<div class="card" onclick="ach()"><b>🏆</b>ACHIEVEMENT</div>
+<div class="card" onclick="res(0)"><b>📊</b>HASIL</div>
+<div class="card" onclick="go('s-about')"><b>ℹ️</b>TENTANG</div></div></div>
+
+<div class="s" id="s-learn"><h2 id="lt"></h2><div class="box" id="lb"></div>
+<div><button class="btn s2" onclick="learn(-1)">← BACK</button> <button class="btn s2" id="ln" onclick="learn(1)">NEXT →</button></div>
+<button class="btn s2" onclick="go('s-menu')">🏠 MENU</button></div>
+
+<div class="s" id="s-how"><h2>Cara Bermain</h2><div class="box">⛵ Gerakkan kapal dengan panah/WASD, tombol layar, atau sentuh laut.<br>🏝️ Berlabuh di pulau untuk menerima misi SPLTV; selesaikan berurutan.<br>⚔️ Mau adu skor? Buka menu BATTLE (kuis level 1–5).<br><br>🎮 Jawab setiap soal dengan benar.<br>⏱️ Perhatikan waktu: Level 1–2 punya 2 menit per soal, Level 3–5 punya 5 menit per soal.<br>⭐ Jawaban benar mendapat +100 poin.<br>⚡ Jawaban cepat dapat bonus +10 sampai +50.<br>❌ Jawaban salah atau waktu habis: 0 poin.<br>🏆 Kumpulkan skor sebanyak mungkin.<br>🚀 Selesaikan seluruh level.</div>
+<button class="btn g" onclick="sail()">SAYA SIAP!</button><button class="btn s2" onclick="go('s-menu')">🏠 MENU</button></div>
+
+<div class="s" id="s-lv"><h2>Pilih Level</h2><div class="grid" id="lvg" style="width:100%"></div><button class="btn s2" onclick="go('s-menu')">🏠 MENU</button></div>
+
+<div class="s" id="s-game" style="justify-content:flex-start">
+<div class="hud"><span>SPLTVSHOW</span><span id="hl"></span><span id="hq"></span><span>SKOR: <span id="sc">000</span></span><span>⏱️ <span id="tm">30</span></span></div>
+<div class="bar"><i id="br"></i></div><div class="q" id="qq"></div><div class="opts" id="oo"></div>
+<div id="fb"></div></div>
+
+<div class="s" id="s-sail" style="justify-content:flex-start;padding-top:12px"><div class="hud"><span>🏝️ MISSION</span><span>⛵ Misi: <b id="sm">0</b>/5</span><button class="btn s2" onclick="exitSail()">🏠 MENU</button></div>
+<div id="sh" class="sub"></div>
+<canvas id="cv" width="800" height="500" style="display:block;width:100%;max-width:820px;border-radius:18px;border:3px solid var(--c);touch-action:none"></canvas>
+<div style="display:grid;grid-template-columns:repeat(3,58px);gap:6px;justify-content:center;user-select:none"><i></i><button class="btn s2 dp" data-k="arrowup" style="padding:10px">▲</button><i></i><button class="btn s2 dp" data-k="arrowleft" style="padding:10px">◀</button><i></i><button class="btn s2 dp" data-k="arrowright" style="padding:10px">▶</button><i></i><button class="btn s2 dp" data-k="arrowdown" style="padding:10px">▼</button><i></i></div>
+<div id="mo" style="display:none;position:fixed;inset:0;z-index:20;background:#000c;overflow:auto;padding:16px;text-align:left"><div class="box" style="max-width:640px;margin:0 auto"><h2 id="mt" style="font-size:1.1rem"></h2><div class="q" id="mq" style="margin:8px 0"></div><div class="opts" id="mp"></div><div id="mf" style="margin-top:10px;padding:12px;border-radius:12px;display:none"></div></div></div></div>
+<div class="s" id="s-end"><h2 id="et"></h2><div class="box" id="eb"></div><div id="ea"></div></div>
+
+<div class="s" id="s-ach"><h2>🏆 Achievement</h2><div class="box" id="ab" style="display:grid;gap:12px"></div><button class="btn s2" onclick="go('s-menu')">🏠 MENU</button></div>
+
+<div class="s" id="s-res"><h2>📊 Hasil Belajar</h2><div class="box" id="rb"></div><div id="ra"></div></div>
+
+<div class="s" id="s-about"><h2>ℹ️ Tentang Produk</h2><div class="box"><b>SPLTVSHOW</b> (Sistem Persamaan Linear Tiga Variabel Game Show) adalah media pembelajaran matematika digital berbasis gamifikasi untuk siswa SMA/SMK.<br><br>Pengembang: Chrisostomus Tambunan<br>Universitas Maritim Raja Ali Haji, Pendidikan Matematika<br><br>Fitur khas: 5 level bertahap, timer, bonus kecepatan, pembahasan otomatis, achievement, dan laporan hasil belajar.</div><button class="btn s2" onclick="go('s-menu')">🏠 MENU</button></div>
+
+<script>
+const $=id=>document.getElementById(id);
+// background
+for(let i=0;i<24;i++){const s=document.createElement('span');s.textContent=['x','y','z','+','=','∑','3x+2y=7','z²','π','√','1','2','3'][i%13];s.style.cssText=`left:${Math.random()*100}%;font-size:${16+Math.random()*34}px;animation-duration:${9+Math.random()*14}s;animation-delay:-${Math.random()*20}s`;$('bg').appendChild(s)}
+// sound
+let AC;function snd(f,d=.15,t='sine',g=.15){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=t;o.frequency.value=f;v.gain.value=g;o.connect(v);v.connect(AC.destination);o.start();v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+const good=()=>{snd(660,.12);setTimeout(()=>snd(880,.2),120)},bad=()=>{snd(200,.3,'sawtooth',.1)};
+// musik latar (WebAudio, tanpa file)
+const MU={on:true,mode:'fun',st:0,nt:0,go:0,urg:0};
+const NF=m=>440*Math.pow(2,(m-69)/12);
+const CH={fun:[48,45,41,43],foc:[45,41,48,43]};
+const ME={fun:[[72,0,76,79,76,0,74,72],[69,0,72,76,72,0,71,69],[72,0,77,81,77,0,76,72],[74,0,79,83,79,0,77,74]],foc:[[69,0,0,72,0,0,71,0],[65,0,0,69,0,0,67,0],[67,0,0,72,0,0,71,0],[67,0,0,71,0,0,69,0]]};
+function tn(f,t,d,ty,g){const o=AC.createOscillator(),v=AC.createGain();o.type=ty;o.frequency.value=f;o.connect(v);v.connect(MU.mg);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d+.02)}
+function boing(t){const o=AC.createOscillator(),v=AC.createGain();o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(750,t+.12);o.connect(v);v.connect(MU.mg);v.gain.setValueAtTime(.09,t);v.gain.exponentialRampToValueAtTime(.001,t+.16);o.start(t);o.stop(t+.18)}
+function sched(){if(!MU.go||AC.state!='running')return;const m=MU.mode,fun=m=='fun',d=60/(fun?112:96)/2*(MU.urg?.8:1);if(MU.nt<AC.currentTime)MU.nt=AC.currentTime+.05;
+while(MU.nt<AC.currentTime+.3){const b=Math.floor(MU.st/8)%4,k=MU.st%8,t=MU.nt,n=ME[m][b][k],r=CH[m][b];
+if(n)tn(NF(n),t,d*1.6,fun?'triangle':'sine',fun?.1:.08);
+if(fun){if(k%4==0)tn(NF(r),t,d*3,'sine',.16);if(k%4==2)tn(NF(r+7),t,d,'triangle',.06);if(k%2)tn(2400,t,.03,'square',.012);if(b==3&&k==7)boing(t)}
+else{if(k%2==0)tn(NF(r),t,d*1.5,'sine',k%4?.07:.14);if(k==4)tn(200,t,.05,'triangle',.05)}
+MU.nt+=d;MU.st++}}
+function startMu(){if(MU.go)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();MU.mg=AC.createGain();MU.mg.gain.value=MU.on?.45:0;MU.mg.connect(AC.destination);MU.go=1;setInterval(sched,100)}catch(e){}}
+function setMode(m){if(MU.mode!=m){MU.mode=m;MU.st=0}}
+function tgl(){MU.on=!MU.on;if(MU.mg)MU.mg.gain.value=MU.on?.45:0;$('mb').textContent=MU.on?'🎵':'🔇'}
+document.addEventListener('click',startMu);
+document.addEventListener('click',e=>{if(e.target.closest('.btn,.card'))snd(520,.08,'triangle')});
+// state
+const TL=[120,120,300,300,300,120],LN=['Equation Starter','Method Master','Problem Solver','Real Life Challenge','SPLTV SHOWDOWN'];
+let S={p:null,un:1,sc:[0,0,0,0,0],ok:[0,0,0,0,0],dn:[0,0,0,0,0],fast:0};
+try{const j=localStorage.getItem('spltvshow');if(j)S=JSON.parse(j)}catch(e){}
+if(!S.ms)S.ms=[0,0,0,0,0];
+const save=()=>{try{localStorage.setItem('spltvshow',JSON.stringify(S))}catch(e){}};
+function go(id){setMode(id=='s-game'?'foc':'fun');document.querySelectorAll('.s').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');scrollTo(0,0)}
+function idn(){const n=$('n').value.trim(),k=$('k').value.trim(),a=$('a').value.trim();if(!n||!k||!a){$('e').textContent='⚠️ Nama, kelas, dan asal sekolah wajib diisi!';bad();return}S.p={n,k,a};save();menu()}
+function menu(){$('hi').textContent='Selamat datang, '+S.p.n+'! 🎉';go('s-menu')}
+// materi
+const M=[
+['1. Tujuan & Peta Materi',`<div class="h">🎯 Tujuan belajar</div>Setelah belajar, kamu bisa:<br>✔ menjelaskan pengertian & bentuk umum SPLTV<br>✔ membedakan variabel, koefisien, dan konstanta<br>✔ menyelesaikan SPLTV dengan substitusi, eliminasi, dan gabungan<br>✔ membuat model matematika dari soal cerita<div class="h">🗺️ Peta materi</div>Pengertian → Bentuk umum → Istilah → Himpunan penyelesaian → 3 metode → Soal cerita → Tips → <b>Latihan 5 soal</b>`],
+['2. Pengertian SPLTV',`Persamaan linear tiga variabel (PLTV) punya <b>3 variabel</b> berpangkat 1, contoh: <span class="eq">2x + y − z = 5</span><b>SPLTV</b> = kumpulan <b>3 persamaan</b> linear tiga variabel yang harus benar <b>sekaligus</b>.<div class="tip">💡 Tujuan: mencari (x, y, z) yang memenuhi ketiga persamaan.</div><div class="h">✅ Contoh SPLTV</div><div class="eq">x + y + z = 6<br>x − y + z = 2<br>x + y − z = 0</div><div class="h">❌ Bukan SPLTV</div>• x² + y + z = 3 (ada pangkat 2)<br>• xy + z = 4 (ada perkalian variabel)<br>• x + y = 5 (hanya 2 variabel)`],
+['3. Bentuk Umum',`<div class="eq">a₁x + b₁y + c₁z = d₁<br>a₂x + b₂y + c₂z = d₂<br>a₃x + b₃y + c₃z = d₃</div>Keterangan:<br>• <b>x, y, z</b> = variabel (yang dicari)<br>• <b>a, b, c</b> = koefisien (bilangan di depan variabel)<br>• <b>d</b> = konstanta (bilangan tanpa variabel)<div class="tip">📌 Syarat: tiap variabel berpangkat 1, tidak ada perkalian antar variabel, dan a, b, c tidak semuanya nol.</div>`],
+['4. Variabel, Koefisien, Konstanta',`Ambil contoh <span class="eq">3x − 2y + z = 8</span><table><tr><td><b>Istilah</b></td><td><b>Arti</b></td><td><b>Pada contoh</b></td></tr><tr><td>Variabel</td><td>Huruf yang dicari</td><td>x, y, z</td></tr><tr><td>Koefisien</td><td>Angka di depan variabel</td><td>3, −2, 1</td></tr><tr><td>Konstanta</td><td>Angka tanpa variabel</td><td>8</td></tr></table><div class="tip">⚠️ Tanda ikut angka! Koefisien y adalah <b>−2</b>, bukan 2. Koefisien z adalah <b>1</b> (tidak ditulis).</div>`],
+['5. Himpunan Penyelesaian (HP)',`Penyelesaian SPLTV ditulis sebagai <b>tripel berurutan</b>:<span class="eq">HP = {(x, y, z)}</span>Contoh: HP = {(1, 2, 3)} artinya x = 1, y = 2, z = 3.<div class="h">Kemungkinan solusi</div>1️⃣ <b>Tunggal</b>: tepat satu tripel (paling sering muncul)<br>2️⃣ <b>Tak hingga</b>: persamaan saling bergantung<br>3️⃣ <b>Tidak ada</b>: persamaan saling bertentangan<div class="tip">✅ Cek hasil: masukkan (x, y, z) ke <b>ketiga</b> persamaan. Semua harus benar.</div>`],
+['6. Metode Substitusi',`<div class="h">Langkah-langkah</div>1️⃣ Pilih satu persamaan, nyatakan satu variabel dalam variabel lain<br>2️⃣ Substitusikan ke dua persamaan lainnya<br>3️⃣ Selesaikan sistem dua variabel yang terbentuk<br>4️⃣ Cari variabel terakhir, lalu cek<div class="h">Contoh</div>x + y + z = 6, y = x + 1, z = x + 2`,['Substitusi y dan z ke persamaan pertama','x + (x + 1) + (x + 2) = 6','3x + 3 = 6 → x = 1','y = 1 + 1 = 2, z = 1 + 2 = 3','HP = {(1, 2, 3)}']],
+['7. Metode Eliminasi',`<div class="h">Langkah-langkah</div>1️⃣ Pilih variabel yang mau dihilangkan<br>2️⃣ Samakan koefisiennya (kalikan persamaan jika perlu)<br>3️⃣ Jumlahkan (tanda beda) atau kurangkan (tanda sama)<br>4️⃣ Ulangi sampai tersisa satu variabel<div class="h">Contoh</div>(1) x+y+z=6 (2) x−y+z=2 (3) x+y−z=0`,['(1) − (2): 2y = 4 → y = 2','(1) + (3): 2x + 2y = 6 → x + y = 3','x = 3 − 2 = 1','z = 6 − 1 − 2 = 3','HP = {(1, 2, 3)}']],
+['8. Metode Gabungan',`Eliminasi dulu untuk membuat sistem dua variabel, lalu <b>substitusi</b> untuk variabel sisanya. Ini metode yang paling sering dipakai.<div class="h">Contoh</div>(1) 2x+y−z=3 (2) x+y+z=5 (3) x−y+2z=5`,['Eliminasi z: (1) + (2) → 3x + 2y = 8 …(4)','Eliminasi z: 2×(2) − (3) → x + 3y = 5 …(5)','Eliminasi x: (4) − 3×(5) → −7y = −7 → y = 1','Substitusi: x = 5 − 3(1) = 2','Substitusi ke (2): z = 5 − 2 − 1 = 2','HP = {(2, 1, 2)}']],
+['9. Trik Cepat: Jumlahkan Semua',`Kalau bentuk persamaan <b>simetris</b>, jumlahkan ketiganya dulu!<div class="h">Contoh</div>(1) 2x+y+z=13 (2) x+2y+z=12 (3) x+y+2z=11`,['Jumlah: 4x + 4y + 4z = 36','x + y + z = 9','(1) − 9 → x = 13 − 9 = 4','(2) − 9 → y = 12 − 9 = 3','(3) − 9 → z = 11 − 9 = 2','HP = {(4, 3, 2)}']],
+['10. Soal Cerita: Membuat Model',`<div class="h">5 langkah</div>1️⃣ Baca soal, tentukan yang ditanyakan<br>2️⃣ Misalkan dengan variabel (x, y, z) + satuannya<br>3️⃣ Tulis 3 persamaan dari informasi soal<br>4️⃣ Selesaikan dengan metode pilihanmu<br>5️⃣ Jawab sesuai pertanyaan, cek dengan soal<div class="h">Contoh</div>Total 1 kg beras + 1 kg gula + 1 liter minyak = Rp47.000. 2 kg beras + 1 kg gula = Rp39.000. 2 kg gula + 1 liter minyak = Rp50.000. Misal r = beras, g = gula, m = minyak (ribuan).`,['Model: r + g + m = 47; 2r + g = 39; 2g + m = 50','g = 39 − 2r, m = 50 − 2g = 4r − 28','Substitusi: r + (39 − 2r) + (4r − 28) = 47','3r + 11 = 47 → r = 12','g = 15, m = 20','Beras Rp12.000, gula Rp15.000, minyak Rp20.000']],
+['11. Kesalahan Umum & Tips',`❌ Lupa tanda negatif saat mengurangkan persamaan<br>❌ Hanya mengalikan sebagian suku saat menyamakan koefisien<br>❌ Tidak mengecek hasil ke ketiga persamaan<br>❌ Salah memisalkan variabel pada soal cerita<div class="tip">💡 Tips: pilih variabel dengan koefisien paling sederhana untuk dieliminasi. Tulis satu langkah per baris. Selalu cek akhir.</div>`],
+['12. Rangkuman',`✔ SPLTV = 3 persamaan linear dengan 3 variabel<br>✔ Bentuk umum: ax + by + cz = d<br>✔ Metode: substitusi, eliminasi, gabungan<br>✔ HP ditulis {(x, y, z)}<br>✔ Soal cerita: misalkan → model → selesaikan → cek<div class="tip">🎯 Siap? Klik tombol di bawah untuk <b>Latihan 5 soal</b>. Waktu <b>2 menit</b> per soal, urutan pilihan jawaban diacak tiap main.</div>`]];
+let li=0;
+function learn(d){if(d===0)li=0;else li=Math.max(0,li+d);if(li>=M.length){play(5);return}const m=M[li];$('lt').innerHTML=m[0]+' <small style="color:#fff">('+(li+1)+'/'+M.length+')</small>';$('lb').innerHTML=m[1]+(m[2]?m[2].map((t,i)=>`<div class="eq st" style="animation-delay:${i*.6}s">${t}</div>`).join(''):'');$('ln').textContent=li==M.length-1?'🎯 LATIHAN 5 SOAL →':'NEXT →';go('s-learn')}
+// soal: [tanya, benar, salah1, salah2, salah3, pembahasan]
+const Q=[[
+['Pada 2x + 3y − z = 5, koefisien y adalah...','3','2','−1','5','Koefisien adalah angka di depan variabel; di depan y ada 3.'],
+['Konstanta pada x − 4y + 2z = 9 adalah...','9','−4','2','1','Konstanta adalah suku tanpa variabel, yaitu 9.'],
+['Berapa banyak variabel pada SPLTV?','3','1','2','4','SPLTV memiliki tiga variabel: x, y, z.'],
+['Manakah persamaan linear tiga variabel?','2x + y − z = 4','x² + y + z = 3','xy + z = 1','x + y = 2','Persamaan linear tiga variabel: pangkat variabel 1, tidak ada perkalian variabel, ada x, y, z.']],[
+['Eliminasi z dari x+y+z=6 dan x−y+z=2 (dikurangkan) menghasilkan y = ...','2','1','3','4','(x+y+z)−(x−y+z) = 2y = 4, jadi y = 2.'],
+['Jika x = 2y dan x + y = 9, nilai y adalah...','3','2','4','6','Substitusi: 2y + y = 9 → 3y = 9 → y = 3.'],
+['Metode mengganti variabel dengan ekspresi dari persamaan lain disebut...','Substitusi','Eliminasi','Grafik','Determinan','Itu definisi metode substitusi.'],
+['Dari x+2y=7 dan x+y=5, nilai y adalah...','2','1','3','4','Kurangkan: y = 2, lalu x = 3.']],[
+['x+y+z=6, x−y+z=2, x+y−z=0. Nilai x adalah...','1','2','3','0','(1)−(2): y=2. (1)+(3): 2x+2y=6 → x=1.'],
+['x+y+z=9, x−y=1, y−z=1. Nilai z adalah...','2','3','4','1','x=y+1, z=y−1 → 3y=9 → y=3, z=2.'],
+['2x+y+z=9, x+2y+z=8, x+y+2z=7. Nilai x adalah...','3','2','1','6','Jumlah: 4(x+y+z)=24 → x+y+z=6. x = 9−6 = 3.'],
+['x+y+z=12, x−y=2, y+z=8. Nilai z adalah...','6','4','2','8','x=y+2, z=8−y → y+2+y+8−y=12 → y=2, z=6.']],[
+['Pensil+buku+penghapus = Rp10.000; 2 pensil+buku+penghapus = Rp12.000; pensil+2 buku+penghapus = Rp15.000. Harga penghapus?','Rp3.000','Rp2.000','Rp5.000','Rp1.000','Selisih pers. 2 dan 1: pensil = 2.000. Selisih pers. 3 dan 1: buku = 5.000. Penghapus = 10.000−7.000 = 3.000.'],
+['a+j+m = 45.000; 2a+j+m = 55.000; a+j+2m = 65.000 (apel, jeruk, mangga per kg). Harga 1 kg jeruk?','Rp15.000','Rp10.000','Rp20.000','Rp25.000','a = 10.000, m = 20.000, jadi j = 45.000−30.000 = 15.000.'],
+['Nelayan menangkap tongkol, kakap, tenggiri total 30 kg. Tongkol 2 kg lebih banyak dari kakap, tenggiri 2 kg lebih banyak dari tongkol. Berat tenggiri?','12 kg','10 kg','8 kg','14 kg','k + (k+2) + (k+4) = 30 → k = 8, tongkol 10, tenggiri 12.'],
+['Jumlah tiga bilangan 19. Bilangan pertama 2 kali kedua, ketiga lebih 3 dari kedua. Bilangan terbesar?','8','7','4','10','x=2y, z=y+3 → 4y+3=19 → y=4, x=8, z=7.']],[
+['x+y+z=6, 2x−y+z=3, x+2y−z=2. Hasil x·y·z adalah...','6','8','12','4','Penyelesaian: x=1, y=2, z=3 sehingga xyz = 6.'],
+['3x+2y+z=14, x−y+2z=3, 2x+y−z=5. Nilai x+y+z adalah...','7','6','8','5','Penyelesaian x=2, y=3, z=2 sehingga jumlahnya 7.'],
+['x+y=5, y+z=7, x+z=6. Hasil x·y·z adalah...','24','20','18','30','Jumlah: x+y+z=9 → z=4, x=2, y=3 → xyz = 24.'],
+['3 kemeja+2 celana+1 topi = Rp380 rb; 2 kemeja+1 celana+2 topi = Rp280 rb; 1 kemeja+3 celana+1 topi = Rp340 rb. Harga 1 topi?','Rp40 rb','Rp60 rb','Rp80 rb','Rp30 rb','Kemeja Rp60 rb, celana Rp80 rb, topi Rp40 rb (cek: 180+160+40 = 380).']],[
+['Diketahui 3x − 2y + 5z = 7. Jumlah semua koefisien dan konstanta adalah...','13','17','6','1','Koefisien: 3, −2, 5 (jumlah 6). Konstanta: 7. Total 6 + 7 = 13. Ingat tanda −2 ikut dihitung.'],
+['x + y + z = 9, x − y + z = 3, 2x + y − z = 3. Nilai y adalah...','3','2','4','6','Eliminasi x dan z: (1) − (2) → 2y = 6 → y = 3.'],
+['x + y = 3, y + z = 5, x + z = 4. Himpunan penyelesaiannya adalah...','{(1, 2, 3)}','{(2, 1, 3)}','{(3, 2, 1)}','{(1, 3, 2)}','Jumlah: 2(x+y+z) = 12 → x+y+z = 6. z = 6−3 = 3, x = 6−5 = 1, y = 6−4 = 2.'],
+['2 bakso + 1 mie + 1 es teh = Rp37.000; 1 bakso + 2 mie + 1 es teh = Rp35.000; 1 bakso + 1 mie + 2 es teh = Rp28.000. Harga 1 es teh adalah...','Rp3.000','Rp2.000','Rp4.000','Rp5.000','Jumlah ketiganya: 4(b+m+e) = 100 → b+m+e = 25. Persamaan 3 dikurangi 25: e = 28 − 25 = 3 (Rp3.000). Cek: b = 12, m = 10.'],
+['Diketahui 2x + y − z = 5, x + y + z = 8, x − 2y + z = 2. Hasil x · y · z adalah...','18','12','24','9','(2) − (3): 3y = 6 → y = 2. (1) + (2): 3x + 2y = 13 → x = 3. z = 8 − 3 − 2 = 3. Jadi xyz = 3·2·3 = 18.']]];
+// level
+function lv(){const g=$('lvg');g.innerHTML='';LN.forEach((n,i)=>{const o=i<S.un;g.insertAdjacentHTML('beforeend',`<div class="card ${o?'':'lock'}" onclick="${o?`play(${i})`:'snd(150)'}"><b>${o?'LEVEL '+(i+1):'🔒'}</b>${n}<br><small>${Q[i].length} soal • ${TL[i]/60} menit/soal<br>Skor terbaik: ${S.sc[i]}</small></div>`)});go('s-lv')}
+let L,qi,ls,lc,tl,tm,lock,best;
+function play(l){L=l;qi=0;ls=0;lc=0;go('s-game');nq()}
+function shuf(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
+function nq(){const q=Q[L][qi];lock=false;tl=TL[L];$('fb').style.display='none';$('hl').textContent=(L==5?'LATIHAN':'LEVEL 0'+(L+1));$('hq').textContent=`SOAL ${String(qi+1).padStart(2,'0')}/${String(Q[L].length).padStart(2,'0')}`;$('sc').textContent=String(ls).padStart(3,'0');$('qq').textContent=q[0];
+$('oo').innerHTML='';shuf(q.slice(1,5)).forEach((t,i)=>{const b=document.createElement('button');b.className='o';b.textContent='['+'ABCD'[i]+'] '+t;b.dataset.t=t;b.onclick=()=>ans(b,t===q[1]);$('oo').appendChild(b)});
+clearInterval(tm);tick();tm=setInterval(()=>{tl--;tick();if(tl<=0){clearInterval(tm);ans(null,false)}},1000)}
+const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+function tick(){$('tm').textContent=fmt(tl);$('tm').classList.toggle('low',tl<=10);MU.urg=(tl<=10&&$('s-game').classList.contains('on'))?1:0;$('br').style.width=(tl/TL[L]*100)+'%'}
+function ans(b,ok){if(lock)return;lock=true;clearInterval(tm);const q=Q[L][qi];let bonus=0;
+document.querySelectorAll('.o').forEach(x=>{if(x.dataset.t===q[1])x.classList.add('ok')});
+if(b&&!ok)b.classList.add('no');
+const f=$('fb');f.style.display='block';
+if(ok){bonus=Math.max(10,Math.round(50*tl/TL[L]));if(TL[L]-tl<5)S.fast++;ls+=100+bonus;lc++;good();$('sc').classList.add('pop');setTimeout(()=>$('sc').classList.remove('pop'),400);$('sc').textContent=String(ls).padStart(3,'0');f.className='fbok';f.innerHTML=`✅ <b>BENAR!</b> +100 poin, bonus kecepatan +${bonus}<br>${q[5]}`}
+else{bad();f.className='fbno';f.innerHTML=`${b?'❌ <b>Kurang tepat.</b>':'⏰ <b>Waktu habis!</b>'} Skor +0. Jawaban benar: <b>${q[1]}</b><br>📖 ${q[5]}`}
+f.insertAdjacentHTML('beforeend','<br><br><button class="btn s2" onclick="nxt()">LANJUT →</button>');f.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function nxt(){qi++;if(qi<Q[L].length)nq();else fin()}
+function fin(){if(L==5){snd(784,.3);$('et').textContent='🎯 Latihan Selesai!';$('eb').innerHTML=`Benar: <b>${lc}/5</b><br>Skor latihan: <b>${ls}</b> / 750<br>${lc>=4?'🌟 Mantap, kamu siap main game show!':'📖 Yuk baca ulang materi lalu coba lagi.'}`;$('ea').innerHTML='<button class="btn g" onclick="play(5)">ULANGI LATIHAN</button> <button class="btn s2" onclick="learn(0)">📖 BACA MATERI</button> <button class="btn s2" onclick="go(\'s-menu\')">🏠 MENU</button>';go('s-end');return}if(ls>=S.sc[L]){S.sc[L]=ls;S.ok[L]=lc}S.dn[L]=1;if(S.un<L+2&&L<4)S.un=L+2;save();snd(784,.3);
+$('et').textContent=L<4?`🎉 Level ${L+1} Selesai!`:'🏁 SPLTVSHOW Tuntas!';
+$('eb').innerHTML=`<b>${LN[L]}</b><br>Benar: ${lc}/${Q[L].length}<br>Skor level: <b>${ls}</b><br>Total skor: <b>${tot()}</b>${lc==Q[L].length?'<br>🎯 Perfect Level!':''}`;
+$('ea').innerHTML=(L<4?`<button class="btn g" onclick="play(${L+1})">LEVEL BERIKUTNYA →</button> `:`<button class="btn g" onclick="res(1)">📊 HASIL AKHIR</button> `)+'<button class="btn s2" onclick="lv()">PILIH LEVEL</button>';go('s-end')}
+const tot=()=>S.sc.reduce((a,b)=>a+b,0);
+// achievements
+const AC_=[['🏅','First Solver','Selesaikan misi pertama di Pulau Tongkol',()=>S.ms[0]],['🏅','Elimination Master','Taklukkan Pulau Eliminasi',()=>S.ms[1]],['🏅','Substitution Master','Taklukkan Pulau Substitusi',()=>S.ms[2]],['🏅','Problem Solver','Selesaikan 4 misi pertama',()=>S.ms.slice(0,4).every(x=>x)],['🏅','SPLTV Champion','Temukan harta karun: semua misi selesai',()=>S.ms.every(x=>x)]];
+function ach(){$('ab').innerHTML=AC_.map(a=>`<div class="ach ${a[3]()?'':'off'}"><b>${a[0]}</b><div><b style="font-size:1rem">${a[1]}</b><br>${a[2]}</div></div>`).join('');go('s-ach')}
+// hasil
+function res(fin){const t=tot(),mx=Q.slice(0,5).reduce((s,l)=>s+l.length*150,0),c=S.ok.reduce((a,b)=>a+b,0),n=Q.slice(0,5).reduce((s,l)=>s+l.length,0);
+const rank=t>=2400?'👑 Master SPLTV':t>=1500?'🌟 Problem Solver':t>0?'🌱 Terus Berlatih':'Belum bermain';
+$('rb').innerHTML=`<b>${S.p.n}</b> • ${S.p.k} • ${S.p.a}<table>${LN.map((x,i)=>`<tr><td>Level ${i+1}: ${x}</td><td>${S.ok[i]}/${Q[i].length}</td><td><b>${S.sc[i]}</b></td></tr>`).join('')}</table><br>Total skor: <b>${t}</b> / ${mx}<br>Akurasi: <b>${Math.round(c/n*100)}%</b><br>Predikat: <b>${rank}</b><br>Misi pulau: <b>${S.ms.filter(x=>x).length}/5</b><br>Achievement: ${AC_.filter(a=>a[3]()).length}/${AC_.length}`;
+const txt=`SPLTVSHOW – Hasil Belajar\nNama: ${S.p.n}\nKelas: ${S.p.k}\nSekolah: ${S.p.a}\nTotal skor: ${t}/${mx}\nAkurasi: ${Math.round(c/n*100)}%\nPredikat: ${rank}\n`+LN.map((x,i)=>`L${i+1} ${x}: ${S.ok[i]}/${Q[i].length} (${S.sc[i]})`).join('\n');
+$('ra').innerHTML=`<button class="btn g" onclick="cp()">📋 SALIN HASIL</button> <a class="btn s2" style="text-decoration:none;display:inline-block" target="_blank" href="https://wa.me/?text=${encodeURIComponent(txt)}">📤 KIRIM VIA WHATSAPP</a><br><br><button class="btn s2" onclick="ach()">🏆 ACHIEVEMENT</button> <button class="btn s2" onclick="go('s-menu')">🏠 MENU</button><div class="err" id="cm"></div>`;window._txt=txt;go('s-res')}
+function cp(){const m=$('cm');try{navigator.clipboard.writeText(window._txt).then(()=>m.textContent='✅ Hasil disalin!',()=>m.textContent='Salin manual dari tabel di atas.')}catch(e){m.textContent='Salin manual dari tabel di atas.'}}
+// ===== MISSION: berlayar antar pulau =====
+const DH='Gerakkan kapal (panah/WASD, tombol, atau sentuh laut) ke pulau yang berkilau ✨';
+const IS=[
+{n:'Pulau Tongkol',t:'Dasar',x:150,y:390,s:'Muatan kapal: kontainer A + B + C = 6 ton, A − B + C = 2 ton, A + B − C = 0 ton. Berapa ton muatan B?',o:['2 ton','1 ton','3 ton','4 ton'],e:'(1) − (2): 2B = 4 → B = 2 ton. (Cek: A = 1, C = 3.)'},
+{n:'Pulau Eliminasi',t:'Eliminasi',x:330,y:130,s:'Tiga perahu menangkap ikan (kg): x + y + z = 10, x − y + z = 0, 2x + y − z = 6. Berapa kg tangkapan perahu kedua (y)?',o:['5 kg','4 kg','6 kg','2 kg'],e:'Eliminasi x dan z: (1) − (2) → 2y = 10 → y = 5. (Cek: x = 2, z = 3.)'},
+{n:'Pulau Substitusi',t:'Substitusi',x:520,y:340,s:'Tangkapan tiga kapal totalnya 14 ton. Kapal A lebih 2 ton dari kapal B. Kapal C dua kali kapal B. Berapa ton tangkapan kapal C?',o:['6 ton','3 ton','5 ton','8 ton'],e:'A = B + 2, C = 2B. Substitusi: B + (B + 2) + 2B = 14 → 4B = 12 → B = 3, jadi C = 6.'},
+{n:'Pulau Gabungan',t:'Gabungan',x:650,y:130,s:'Biaya sandar tiga pelabuhan (juta): a + b + c = 15, 2a + b − c = 7, a − b + 2c = 11. Berapa nilai c?',o:['6','5','4','7'],e:'Eliminasi c: (1) + (2) → 3a + 2b = 22; 2×(1) − (3) → a + 3b = 19. Dapat b = 5, a = 4, lalu c = 15 − 9 = 6.'},
+{n:'Karang Harta Karun',t:'Tantangan Akhir',x:690,y:415,s:'Peti harta terkunci kode 3 angka xyz dengan x + 2y + z = 9, 2x − y + z = 9, x + y − z = 0. Berapa kode 100x + 10y + z?',o:['314','413','143','341'],e:'(2) + (3): 3x = 9 → x = 3. Lalu y − z = −3 dan 2y + z = 6 → y = 1, z = 4. Kode = 314.'}];
+let B={x:60,y:250,vx:0,vy:0,f:1},K={},PT=null,MO=0,cur=0,T0=0,WK=[],FS=[],cx,hT;
+const updSm=()=>$('sm').textContent=S.ms.filter(x=>x).length;
+function hint(m){$('sh').textContent=m;clearTimeout(hT);hT=setTimeout(()=>$('sh').textContent=DH,2500)}
+function sail(){go('s-sail');updSm();$('sh').textContent=DH;if(!cx){cx=$('cv').getContext('2d');cx.textAlign='center';for(let i=0;i<6;i++)FS.push({x:Math.random()*800,y:60+Math.random()*400,v:.4+Math.random(),e:i%2?'🐟':'🐬'});requestAnimationFrame(loop)}}
+function exitSail(){closeM();go('s-menu')}
+function loop(t){requestAnimationFrame(loop);if(!$('s-sail').classList.contains('on'))return;T0=t/1000;upd();draw()}
+function upd(){if(MO)return;let dx=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),dy=(K.arrowdown||K.s?1:0)-(K.arrowup||K.w?1:0);
+if(PT){const ex=PT.x-B.x,ey=PT.y-B.y,d=Math.hypot(ex,ey);if(d>10){dx=ex/d;dy=ey/d}}
+const l=Math.hypot(dx,dy)||1,sp=(dx||dy)?3:0;B.vx+=(dx/l*sp-B.vx)*.1;B.vy+=(dy/l*sp-B.vy)*.1;
+B.x=Math.max(24,Math.min(776,B.x+B.vx));B.y=Math.max(40,Math.min(470,B.y+B.vy));if(B.vx>.3)B.f=1;if(B.vx<-.3)B.f=-1;
+if(Math.hypot(B.vx,B.vy)>.8)WK.push({x:B.x-B.f*14,y:B.y+14,l:1});WK=WK.filter(w=>(w.l-=.02)>0);
+IS.forEach((I,i)=>{const ex=B.x-I.x,ey=B.y-I.y,d=Math.hypot(ex,ey)||1;if(d<66){if(!S.ms[i]&&(i==0||S.ms[i-1]))openM(i);else{B.x=I.x+ex/d*68;B.y=I.y+ey/d*68;if(!S.ms[i])hint('🔒 Selesaikan '+IS[i-1].n+' dulu!')}}})}
+function draw(){const c=cx,t=T0,g=c.createLinearGradient(0,0,0,500);g.addColorStop(0,'#38bdf8');g.addColorStop(1,'#075985');c.fillStyle=g;c.fillRect(0,0,800,500);
+c.strokeStyle='#ffffff40';c.lineWidth=2;for(let r=0;r<9;r++){c.beginPath();for(let x=0;x<=800;x+=20){const y=30+r*55+Math.sin(x/40+t*1.5+r)*5;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+c.font='40px serif';c.fillText('☀️',740,50);c.fillText('☁️',(t*15)%900-50,60);c.fillText('☁️',(t*10+400)%900-50,110);
+FS.forEach(f=>{f.x+=f.v;if(f.x>830)f.x=-30;c.font='24px serif';c.fillText(f.e,f.x,f.y+Math.sin(t*2+f.x/50)*6)});
+WK.forEach(w=>{c.fillStyle=`rgba(255,255,255,${w.l*.6})`;c.beginPath();c.arc(w.x,w.y,(1-w.l)*10+2,0,7);c.fill()});
+IS.forEach((I,i)=>{const dn=S.ms[i],av=!dn&&(i==0||S.ms[i-1]);c.fillStyle='#fde68a';c.beginPath();c.ellipse(I.x,I.y+14,52,30,0,0,7);c.fill();c.fillStyle='#16a34a';c.beginPath();c.ellipse(I.x,I.y+4,38,20,0,0,7);c.fill();
+if(av){c.strokeStyle='#fbbf24';c.lineWidth=4;c.beginPath();c.arc(I.x,I.y+8,62+Math.sin(t*4)*5,0,7);c.stroke()}
+c.font='38px serif';c.fillText(i==4?'💎':'🌴',I.x,I.y+10+Math.sin(t*2+i)*2);if(dn)c.fillText('🚩',I.x+32,I.y-8);
+c.font='bold 14px sans-serif';c.lineWidth=4;c.strokeStyle='#0c4a6e';c.fillStyle='#fff';const L=(dn?'✅ ':av?'':'🔒 ')+I.n;c.strokeText(L,I.x,I.y+58);c.fillText(L,I.x,I.y+58)});
+c.save();c.translate(B.x,B.y+Math.sin(t*3)*3);c.scale(B.f,1);c.rotate(B.vy*.05*B.f);c.font='44px serif';c.fillText('⛵',0,10);c.restore();
+c.font='bold 13px sans-serif';c.fillStyle='#fff';c.fillText('⚓ Pelabuhan',48,290)}
+function openM(i){MO=1;cur=i;B.vx=B.vy=0;PT=null;K={};setMode('foc');const I=IS[i];$('mt').textContent='🏝️ '+I.n+' • '+I.t;$('mq').textContent=I.s;$('mf').style.display='none';$('mp').innerHTML='';shuf(I.o.slice()).forEach((t,j)=>{const b=document.createElement('button');b.className='o';b.textContent='['+'ABCD'[j]+'] '+t;b.dataset.t=t;b.onclick=()=>msAns(b,t===I.o[0]);$('mp').appendChild(b)});$('mo').style.display='block'}
+function msAns(b,ok){const I=IS[cur];document.querySelectorAll('#mp .o').forEach(x=>x.disabled=true);const f=$('mf');f.style.display='block';
+if(ok){b.classList.add('ok');S.ms[cur]=1;save();good();updSm();const last=S.ms.every(x=>x);f.className='fbok';f.innerHTML=`✅ <b>Misi selesai!</b> ${I.e}<br><br><button class="btn s2" onclick="${last?'finM()':'closeM()'}">${last?'💎 BUKA PETI HARTA':'⛵ LANJUT BERLAYAR'}</button>`}
+else{b.classList.add('no');bad();const ex=B.x-I.x,ey=B.y-I.y,d=Math.hypot(ex,ey)||1;B.x=Math.max(24,Math.min(776,I.x+ex/d*110));B.y=Math.max(40,Math.min(470,I.y+ey/d*110));f.className='fbno';f.innerHTML=`❌ <b>Belum tepat.</b> 💡 Petunjuk: ${I.e}<br><br><button class="btn s2" onclick="closeM()">⛵ BERLAYAR LAGI</button>`}}
+function closeM(){MO=0;$('mo').style.display='none';setMode('fun')}
+function finM(){closeM();res(1)}
+addEventListener('keydown',e=>{if($('s-sail').classList.contains('on')){const k=e.key.toLowerCase();K[k]=1;if(k.startsWith('arrow'))e.preventDefault()}});
+addEventListener('keyup',e=>{K[e.key.toLowerCase()]=0});
+document.querySelectorAll('.dp').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();K[b.dataset.k]=1};['pointerup','pointerleave','pointercancel'].forEach(v=>b['on'+v]=()=>K[b.dataset.k]=0)});
+const cv=$('cv'),pp=e=>{const r=cv.getBoundingClientRect();PT={x:(e.clientX-r.left)/r.width*800,y:(e.clientY-r.top)/r.height*500}};
+cv.onpointerdown=e=>{pp(e);cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(PT)pp(e)};cv.onpointerup=cv.onpointercancel=()=>{PT=null};
+if(S.p){$('n').value=S.p.n;$('k').value=S.p.k;$('a').value=S.p.a}
+</script></body></html>
